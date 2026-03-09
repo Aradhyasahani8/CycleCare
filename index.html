@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CycleCare – Smart Period & PCOS Health Tracker</title>
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js for Analytics -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav id="navbar">
+        <div class="logo">
+            <i class="fa-solid fa-seedling"></i> CycleCare
+        </div>
+        <div class="nav-links" id="nav-links">
+            <!-- Will be dynamically updated based on auth state -->
+            <button class="nav-btn theme-toggle" id="theme-toggle" aria-label="Toggle Dark Mode">
+                <i class="fa-solid fa-moon"></i>
+            </button>
+        </div>
+        <div class="mobile-menu-btn" id="mobile-menu-btn">
+            <i class="fa-solid fa-bars"></i>
+        </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main id="app-container">
+        
+        <!-- Authentication: Login View -->
+        <section id="login-view" class="view active-view">
+            <div class="auth-container card">
+                <h2>Welcome Back</h2>
+                <p>Login to track your health</p>
+                <form id="login-form">
+                    <div class="input-group">
+                        <label for="login-email">Email</label>
+                        <i class="fa-regular fa-envelope"></i>
+                        <input type="email" id="login-email" required placeholder="Enter your email">
+                    </div>
+                    <div class="input-group">
+                        <label for="login-password">Password</label>
+                        <i class="fa-solid fa-lock"></i>
+                        <input type="password" id="login-password" required placeholder="Enter password">
+                    </div>
+                    <div class="form-options">
+                        <label><input type="checkbox"> Remember Me</label>
+                        <a href="#" class="forgot-pwd">Forgot Password?</a>
+                    </div>
+                    <button type="submit" class="btn btn-primary primary-btn block-btn">Login</button>
+                    <div class="divider"><span>OR</span></div>
+                    <button type="button" class="btn social-btn block-btn"><i class="fa-brands fa-google"></i> Login with Google</button>
+                </form>
+                <p class="auth-switch">New to CycleCare? <a href="#" onclick="navigate('signup-view')">Sign up</a></p>
+            </div>
+        </section>
+
+        <!-- Authentication: Signup View -->
+        <section id="signup-view" class="view">
+            <div class="auth-container card">
+                <h2>Create Account</h2>
+                <p>Join CycleCare today</p>
+                <form id="signup-form">
+                    <div class="input-group">
+                        <label for="signup-name">Full Name</label>
+                        <input type="text" id="signup-name" required placeholder="Enter your name">
+                    </div>
+                    <div class="input-group">
+                        <label for="signup-age">Age</label>
+                        <input type="number" id="signup-age" required placeholder="e.g. 24" min="10" max="100">
+                    </div>
+                    <div class="input-group">
+                        <label for="signup-email">Email</label>
+                        <input type="email" id="signup-email" required placeholder="Enter your email">
+                    </div>
+                    <div class="input-group">
+                        <label for="signup-password">Password</label>
+                        <input type="password" id="signup-password" required placeholder="Create a password">
+                    </div>
+                    <div class="input-group">
+                        <label for="signup-cycle">Average Cycle Length (Days)</label>
+                        <input type="number" id="signup-cycle" placeholder="e.g. 28 (Optional)" min="20" max="45">
+                    </div>
+                    <button type="submit" class="btn btn-primary primary-btn block-btn">Sign Up</button>
+                </form>
+                <p class="auth-switch">Already have an account? <a href="#" onclick="navigate('login-view')">Login</a></p>
+            </div>
+        </section>
+
+        <!-- Dashboard View -->
+        <section id="dashboard-view" class="view">
+            <div class="dashboard-header">
+                <h2>Hello, <span id="user-display-name">User</span>! ✨</h2>
+                <p>Here is your daily health summary</p>
+            </div>
+            
+            <div class="dashboard-cards">
+                <!-- Countdown Card -->
+                <div class="card countdown-card">
+                    <div class="countdown-circle">
+                        <h3 id="days-until-period">12</h3>
+                        <span>Days to go</span>
+                    </div>
+                    <p class="cycle-status">Next Period: Oct 25</p>
+                    <p class="current-phase">Current Phase: Luteal</p>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="dashboard-grid">
+                    <div class="quick-card" onclick="navigate('tracker-view')">
+                        <i class="fa-regular fa-calendar-check icon-pink"></i>
+                        <h4>Log Cycle & Symptoms</h4>
+                    </div>
+                    <div class="quick-card" onclick="navigate('mood-hub-view')">
+                        <i class="fa-regular fa-face-smile icon-lavender"></i>
+                        <h4>Mood Check-in</h4>
+                    </div>
+                    <div class="quick-card" onclick="navigate('pcos-analyzer-view')">
+                        <i class="fa-solid fa-stethoscope icon-peach"></i>
+                        <h4>PCOS Analyzer</h4>
+                    </div>
+                    <div class="quick-card" onclick="navigate('diet-planner-view')">
+                        <i class="fa-solid fa-apple-whole icon-green"></i>
+                        <h4>Smart Diet Plate</h4>
+                    </div>
+                    <div class="quick-card" onclick="navigate('analytics-view')">
+                        <i class="fa-solid fa-chart-pie icon-purple"></i>
+                        <h4>Health Analytics</h4>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Cycle Tracker View -->
+        <section id="tracker-view" class="view">
+            <h2>My Cycle Tracker 🌸</h2>
+            <div class="tracker-container">
+                <div class="card calendar-card">
+                    <h3>Log Your Period</h3>
+                    <form id="log-period-form">
+                        <div class="input-group">
+                            <label for="period-start">Start Date</label>
+                            <input type="date" id="period-start" required>
+                        </div>
+                        <div class="input-group">
+                            <label for="period-end">End Date</label>
+                            <input type="date" id="period-end" required>
+                        </div>
+                        
+                        <h4>Symptoms & Details</h4>
+                        <div class="input-group">
+                            <label for="flow-level">Flow Intensity</label>
+                            <select id="flow-level">
+                                <option value="light">Light</option>
+                                <option value="medium">Medium</option>
+                                <option value="heavy">Heavy</option>
+                            </select>
+                        </div>
+                        
+                        <div class="input-group">
+                            <label for="pain-level">Pain Level (1-10)</label>
+                            <input type="range" id="pain-level" min="1" max="10" value="5">
+                            <span id="pain-display">5</span>
+                        </div>
+                        
+                        <div class="symptom-bubbles">
+                            <label>Select Symptoms:</label>
+                            <div class="bubble-group">
+                                <label class="bubble"><input type="checkbox" value="cramps"> Cramps</label>
+                                <label class="bubble"><input type="checkbox" value="bloating"> Bloating</label>
+                                <label class="bubble"><input type="checkbox" value="acne"> Acne</label>
+                                <label class="bubble"><input type="checkbox" value="headache"> Headache</label>
+                                <label class="bubble"><input type="checkbox" value="fatigue"> Fatigue</label>
+                                <label class="bubble"><input type="checkbox" value="mood-swings"> Mood Swings</label>
+                            </div>
+                        </div>
+                        
+                        <button type="button" class="btn btn-primary block-btn" onclick="savePeriodLog()">Save Log</button>
+                    </form>
+                </div>
+                <button class="btn btn-secondary block-btn" style="margin-top: 2rem;" onclick="navigate('dashboard-view')">Back to Dashboard</button>
+            </div>
+        </section>
+
+        <!-- PCOS Analyzer View -->
+        <section id="pcos-analyzer-view" class="view">
+            <h2>PCOS Risk Analyzer 🩺</h2>
+            <div class="pcos-container card">
+                <div class="alert disclaimer">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                    <p><strong>Disclaimer:</strong> This is not a medical diagnosis. It is an informational assessment based on common symptoms. Please consult a doctor for professional advice.</p>
+                </div>
+                
+                <form id="pcos-form">
+                    <div class="question">
+                        <p>1. Are your periods frequently irregular or delayed (more than 35 days)?</p>
+                        <label><input type="radio" name="q1" value="3" required> Yes</label>
+                        <label><input type="radio" name="q1" value="0"> No</label>
+                    </div>
+                    
+                    <div class="question">
+                        <p>2. Have you experienced sudden, unexplained weight gain or difficulty losing weight?</p>
+                        <label><input type="radio" name="q2" value="2" required> Yes</label>
+                        <label><input type="radio" name="q2" value="0"> No</label>
+                    </div>
+                    
+                    <div class="question">
+                        <p>3. Do you have excess facial or body hair growth (hirsutism)?</p>
+                        <label><input type="radio" name="q3" value="3" required> Yes</label>
+                        <label><input type="radio" name="q3" value="0"> No</label>
+                    </div>
+                    
+                    <div class="question">
+                        <p>4. Are you experiencing severe acne or oily skin?</p>
+                        <label><input type="radio" name="q4" value="1" required> Yes</label>
+                        <label><input type="radio" name="q4" value="0"> No</label>
+                    </div>
+                    
+                    <div class="question">
+                        <p>5. Have you noticed hair thinning or hair loss from the scalp?</p>
+                        <label><input type="radio" name="q5" value="1" required> Yes</label>
+                        <label><input type="radio" name="q5" value="0"> No</label>
+                    </div>
+                    
+                    <div class="question">
+                        <p>6. Do you have a family history of PCOS or diabetes?</p>
+                        <label><input type="radio" name="q6" value="2" required> Yes</label>
+                        <label><input type="radio" name="q6" value="0"> No</label>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary block-btn">Calculate Risk</button>
+                </form>
+                
+                <div id="pcos-result" class="hidden">
+                    <h3 id="risk-level">Risk Level: Moderate</h3>
+                    <p id="risk-desc">You are exhibiting some symptoms commonly associated with PCOS.</p>
+                    <p><strong>Recommendation:</strong> Consider discussing these symptoms with a healthcare provider.</p>
+                </div>
+                
+                <button class="btn btn-secondary block-btn" style="margin-top: 2rem;" onclick="navigate('dashboard-view')">Back to Dashboard</button>
+            </div>
+        </section>
+
+        <!-- Diet Planner View -->
+        <section id="diet-planner-view" class="view">
+            <h2>My Smart Diet Plate 🥗</h2>
+            <div class="diet-container">
+                <div class="card">
+                    <div class="diet-header">
+                        <h3>Daily Meal Plan</h3>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="pcos-diet-toggle">
+                            <span class="slider round"></span>
+                            PCOS Friendly Mode
+                        </label>
+                    </div>
+                    
+                    <div class="meal-section">
+                        <h4>🥞 Breakfast</h4>
+                        <ul id="breakfast-list">
+                            <li>Oats with berries and nuts</li>
+                        </ul>
+                        <button class="add-meal-btn" onclick="addFood('breakfast-list')">+ Add Item</button>
+                    </div>
+                    
+                    <div class="meal-section">
+                        <h4>🍱 Lunch</h4>
+                        <ul id="lunch-list">
+                            <li>Brown rice, dal, and green vegetables</li>
+                        </ul>
+                        <button class="add-meal-btn" onclick="addFood('lunch-list')">+ Add Item</button>
+                    </div>
+                    
+                    <div class="meal-section">
+                        <h4>🍲 Dinner</h4>
+                        <ul id="dinner-list">
+                            <li>Grilled protein and clear soup</li>
+                        </ul>
+                        <button class="add-meal-btn" onclick="addFood('dinner-list')">+ Add Item</button>
+                    </div>
+                    
+                    <div class="water-tracker">
+                        <h4>💧 Water Intake</h4>
+                        <div class="glasses" id="water-glasses">
+                            <i class="fa-solid fa-glass-water glass-active" onclick="toggleWater(this)"></i>
+                            <i class="fa-solid fa-glass-water glass-active" onclick="toggleWater(this)"></i>
+                            <i class="fa-solid fa-glass-water" onclick="toggleWater(this)"></i>
+                            <i class="fa-solid fa-glass-water" onclick="toggleWater(this)"></i>
+                            <i class="fa-solid fa-glass-water" onclick="toggleWater(this)"></i>
+                            <i class="fa-solid fa-glass-water" onclick="toggleWater(this)"></i>
+                            <i class="fa-solid fa-glass-water" onclick="toggleWater(this)"></i>
+                            <i class="fa-solid fa-glass-water" onclick="toggleWater(this)"></i>
+                        </div>
+                        <p><span id="water-count">2</span>/8 Glasses</p>
+                    </div>
+                </div>
+                <button class="btn btn-secondary block-btn" style="margin-top: 2rem;" onclick="navigate('dashboard-view')">Back to Dashboard</button>
+            </div>
+        </section>
+
+        <!-- Mood & Wellness Hub View -->
+        <section id="mood-hub-view" class="view">
+            <h2>Mood & Wellness Hub 🧘‍♀️</h2>
+            <div class="mood-container">
+                <div class="card text-center">
+                    <h3>How are you feeling today?</h3>
+                    <div class="mood-emojis">
+                        <span class="emoji-btn" onclick="selectMood('happy')">😊<br><small>Happy</small></span>
+                        <span class="emoji-btn" onclick="selectMood('sad')">😢<br><small>Sad</small></span>
+                        <span class="emoji-btn" onclick="selectMood('irritated')">😠<br><small>Irritated</small></span>
+                        <span class="emoji-btn" onclick="selectMood('tired')">🥱<br><small>Tired</small></span>
+                        <span class="emoji-btn" onclick="selectMood('energetic')">🤩<br><small>Energetic</small></span>
+                        <span class="emoji-btn" onclick="selectMood('anxious')">😰<br><small>Anxious</small></span>
+                    </div>
+                    
+                    <div class="stress-slider-group">
+                        <label for="stress-level">Stress Level: <span id="stress-display">Low</span></label>
+                        <input type="range" id="stress-level" min="1" max="3" value="1">
+                    </div>
+                    
+                    <button class="btn btn-primary block-btn" onclick="getSelfCareTip()" style="margin-top: 1rem;">Get Self-Care Tip</button>
+                    
+                    <div id="self-care-box" class="hidden">
+                        <h4>✨ Daily Affirmation</h4>
+                        <p id="affirmation-text" class="italic-text">"You are doing your best, and that is enough."</p>
+                        
+                        <h4>🌿 Suggested Activity</h4>
+                        <p id="activity-text">5-minute deep breathing exercise.</p>
+                    </div>
+                </div>
+                <button class="btn btn-secondary block-btn" style="margin-top: 2rem;" onclick="navigate('dashboard-view')">Back to Dashboard</button>
+            </div>
+        </section>
+
+        <!-- Analytics View -->
+        <section id="analytics-view" class="view">
+            <h2>Analytics Dashboard 📊</h2>
+            <div class="analytics-container">
+                <div class="analytics-grid">
+                    <div class="card chart-card">
+                        <h3>Cycle Length History</h3>
+                        <canvas id="cycleChart"></canvas>
+                    </div>
+                    
+                    <div class="card chart-card">
+                        <h3>Symptom Frequency</h3>
+                        <canvas id="symptomChart"></canvas>
+                    </div>
+                    
+                    <div class="card chart-card full-width">
+                        <h3>Health Summary</h3>
+                        <div class="stat-grid">
+                            <div class="stat-box">
+                                <h4>Average Cycle</h4>
+                                <p>28 Days</p>
+                            </div>
+                            <div class="stat-box">
+                                <h4>Regularity Score</h4>
+                                <p>92%</p>
+                            </div>
+                            <div class="stat-box">
+                                <h4>Most Common Mood</h4>
+                                <p>😊 Happy</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <button class="btn btn-secondary block-btn" style="margin-top: 2rem;" onclick="navigate('dashboard-view')">Back to Dashboard</button>
+            </div>
+        </section>
+
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
